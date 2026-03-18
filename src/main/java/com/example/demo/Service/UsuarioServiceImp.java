@@ -2,7 +2,6 @@ package com.example.demo.Service;
 
 import com.example.demo.Model.Usuario;
 import com.example.demo.Repository.UsuarioRepository;
-import com.example.demo.Service.UsuarioService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,15 +27,28 @@ public class UsuarioServiceImp implements UsuarioService {
 
     @Override//POST
     public Usuario guardar(Usuario usuario) {
+        // Vincula el perfil al usuario antes de guardar
+        if (usuario.getPerfil() != null) {
+            usuario.getPerfil().setUsuario(usuario);
+        }
         return repository.save(usuario);
         //INSERT INTO usuario (nombre, correo)
-        //VALUES ('Juan', 'juan@gmail.com');
-
+        //VALUES ('Tania', 'tania@gmail.com');
     }
 
     @Override//PUT
     public Usuario actualizar(Long id, Usuario usuario) {
         usuario.setId(id);
+        // Vincula el perfil al usuario antes de actualizar
+        if (usuario.getPerfil() != null) {
+            usuario.getPerfil().setUsuario(usuario);
+            // Asigna el id del perfil existente para evitar conflicto
+            repository.findById(id).ifPresent(u -> {
+                if (u.getPerfil() != null) {
+                    usuario.getPerfil().setId(u.getPerfil().getId());
+                }
+            });
+        }
         return repository.save(usuario);
         //UPDATE usuario
         //SET nombre = 'Juan Perez',

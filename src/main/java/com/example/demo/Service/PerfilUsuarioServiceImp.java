@@ -2,7 +2,6 @@ package com.example.demo.Service;
 
 import com.example.demo.Model.PerfilUsuario;
 import com.example.demo.Repository.PerfilUsuarioRepository;
-import com.example.demo.Service.PerfilUsuarioService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,12 +26,17 @@ public class PerfilUsuarioServiceImp implements PerfilUsuarioService {
         return repository.save(perfilUsuario);
         //INSERT INTO perfil_usuario (descripcion)
         //VALUES ('Administrador');
-
     }
 
     @Override//PUT
     public PerfilUsuario actualizar(Long id, PerfilUsuario perfilUsuario) {
         perfilUsuario.setId(id);
+        //Busca el usuario existente del perfil para evitar DAÑOS
+        repository.findById(id).ifPresent(p -> {
+            if (p.getUsuario() != null) {
+                perfilUsuario.setUsuario(p.getUsuario());
+            }
+        });
         return repository.save(perfilUsuario);
         //UPDATE perfil_usuario
         //SET descripcion = 'Usuario'
